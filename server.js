@@ -629,6 +629,7 @@ app.get('/api/admin/settings', authenticateToken, async (req, res) => {
 
     if (!settings.openai_api_key_configured && process.env.OPENAI_API_KEY) {
       settings.openai_api_key_configured = true;
+      settings.openai_api_key_via_env = true;
       settings.openai_api_key = `${process.env.OPENAI_API_KEY.slice(0, 4)}...${process.env.OPENAI_API_KEY.slice(-4)} (via .env)`;
     }
 
@@ -668,6 +669,20 @@ app.post('/api/admin/settings', authenticateToken, async (req, res) => {
   } catch (err) {
     console.error('Erro ao salvar configurações:', err);
     res.status(500).json({ error: 'Erro ao salvar configurações.' });
+  }
+});
+
+// Excluir uma chave de API salva no painel. Se houver uma chave nas variáveis de
+// ambiente do servidor, o sistema volta a usar essa.
+app.delete('/api/admin/settings/:key', authenticateToken, async (req, res) => {
+  const reservas = { openai_api_key: process.env.OPENAI_API_KEY, pixabay_api_key: process.env.PIXABAY_API_KEY };
+  if (!(req.params.key in reservas)) return res.status(400).json({ error: 'Só as chaves de API podem ser excluídas.' });
+  try {
+    await db.query('DELETE FROM system_settings WHERE key = $1', [req.params.key]);
+    res.json({ success: true, via_env: Boolean(reservas[req.params.key]) });
+  } catch (err) {
+    console.error('Erro ao excluir chave:', err);
+    res.status(500).json({ error: 'Erro ao excluir a chave.' });
   }
 });
 
