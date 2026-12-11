@@ -68,6 +68,20 @@
     .previa-artigo a { color: #8f7440; text-decoration: underline; }
     .previa-artigo blockquote { border-left: 3px solid #B5985E; padding-left: 1rem; color: #062D44; }
     .previa-artigo hr { border: 0; border-top: 1px solid #e2e8f0; }
+    .manual-item > summary { list-style: none; cursor: pointer; }
+    .manual-item > summary::-webkit-details-marker { display: none; }
+    .manual-item[open] .manual-seta { transform: rotate(180deg); }
+    .manual-corpo { color: #334155; font-size: 0.9rem; line-height: 1.7; }
+    .manual-corpo > * + * { margin-top: 0.85em; }
+    .manual-corpo h4 { font-size: 0.95rem; font-weight: 700; color: #062D44; margin-top: 1.4em; }
+    .manual-corpo ol { list-style: decimal; padding-left: 1.3em; }
+    .manual-corpo ul { list-style: disc; padding-left: 1.3em; }
+    .manual-corpo li + li { margin-top: 0.4em; }
+    .manual-corpo strong { color: #062D44; }
+    .manual-corpo a { color: #8f7440; text-decoration: underline; }
+    .manual-corpo code { background: #f1f5f9; padding: 0.1em 0.4em; border-radius: 0.4em; font-size: 0.85em; }
+    .manual-dica { background: #fbf8f1; border: 1px solid #eadfc8; border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.85rem; }
+    .manual-alerta { background: #fef2f2; border: 1px solid #fecaca; border-radius: 1rem; padding: 0.85rem 1rem; font-size: 0.85rem; color: #7f1d1d; }
   </style>
 </head>
 
@@ -184,6 +198,14 @@
             <div class="flex items-center gap-3">
               <span class="material-symbols-outlined text-xl">settings</span>
               <span>Configurações</span>
+            </div>
+          </button>
+
+          <button onclick="switchTab('tutorial')" id="tab-btn-tutorial"
+            class="sidebar-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl font-montserrat text-xs font-bold uppercase tracking-wider transition-all duration-200">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-xl">menu_book</span>
+              <span>Tutorial</span>
             </div>
           </button>
         </nav>
@@ -332,8 +354,8 @@
               <span class="material-symbols-outlined text-2xl">schedule</span>
             </div>
             <div>
-              <h4 class="font-bold font-montserrat text-lg">Fluxo de Publicação Automática (09h00)</h4>
-              <p class="text-xs text-slate-300">Ao aprovar um artigo, ele fica programado para ser publicado sozinho na data às 09h00.</p>
+              <h4 class="font-bold font-montserrat text-lg">Fluxo de Publicação Automática (12h00)</h4>
+              <p class="text-xs text-slate-300">Ao aprovar um artigo, ele fica programado para ser publicado sozinho na data e hora definida (padrão: 12h00).</p>
             </div>
           </div>
 
@@ -536,7 +558,12 @@
                     <span class="material-symbols-outlined text-sm">visibility</span>
                   </button>
                 </div>
-                <p id="openai-status-text" class="text-xs text-slate-400 mt-1.5">Status: carregando...</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+                  <p id="openai-status-text" class="text-xs text-slate-400">Status: carregando...</p>
+                  <button type="button" id="btn-excluir-openai" onclick="excluirChave('openai_api_key', this)" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat text-red-600 bg-red-50 hover:bg-red-100 flex items-center gap-1 transition">
+                    <span class="material-symbols-outlined text-sm">delete</span> Excluir chave
+                  </button>
+                </div>
               </div>
 
               <div>
@@ -548,7 +575,7 @@
                 </select>
                 <div class="flex items-center gap-2 mt-3">
                   <input type="checkbox" id="check-cron-enabled" checked class="w-4 h-4 text-brand-gold rounded border-slate-300 focus:ring-brand-gold" />
-                  <label for="check-cron-enabled" class="text-xs text-slate-700 font-medium">Automação periódica ativa (Toda segunda às 06:00 BRT)</label>
+                  <label for="check-cron-enabled" class="text-xs text-slate-700 font-medium">Automação periódica ativa (Toda segunda às 09:00, horário de Brasília)</label>
                 </div>
               </div>
 
@@ -562,7 +589,12 @@
                     <span class="material-symbols-outlined text-sm">visibility</span>
                   </button>
                 </div>
-                <p id="pixabay-status-text" class="text-xs text-slate-400 mt-1.5">As capas são fotos buscadas na internet. Com a chave do Pixabay (gratuita em pixabay.com/api/docs) as fotos vêm de um banco profissional; sem ela, do Openverse.</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5">
+                  <p id="pixabay-status-text" class="text-xs text-slate-400">As capas são fotos buscadas na internet. Com a chave do Pixabay (gratuita em pixabay.com/api/docs) as fotos vêm de um banco profissional; sem ela, do Openverse.</p>
+                  <button type="button" id="btn-excluir-pixabay" onclick="excluirChave('pixabay_api_key', this)" class="hidden px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat text-red-600 bg-red-50 hover:bg-red-100 flex items-center gap-1 transition">
+                    <span class="material-symbols-outlined text-sm">delete</span> Excluir chave
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -691,6 +723,319 @@
             </button>
           </div>
         </form>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 5: TUTORIAL (MANUAL DE USO DO PAINEL) -->
+      <!-- ========================================== -->
+      <section id="tab-tutorial" class="tab-content hidden space-y-6">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-gold font-montserrat">Manual de uso</span>
+          <h2 class="text-2xl font-bold text-brand-blue font-montserrat">Tutorial do painel</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl leading-relaxed">Tudo o que dá para fazer aqui, passo a passo: editar o site, cuidar do blog, conseguir as chaves de API e manter créditos na OpenAI. Clique em um tema para abrir.</p>
+          <nav class="mt-5 flex flex-wrap gap-2" aria-label="Temas do manual">
+            <button type="button" onclick="abrirManual('manual-painel')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">O painel</button>
+            <button type="button" onclick="abrirManual('manual-campos')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Alterar os campos</button>
+            <button type="button" onclick="abrirManual('manual-profissionais')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Profissionais</button>
+            <button type="button" onclick="abrirManual('manual-blog')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Como funciona o blog</button>
+            <button type="button" onclick="abrirManual('manual-editor')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Editar um artigo</button>
+            <button type="button" onclick="abrirManual('manual-openai')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Chave da OpenAI</button>
+            <button type="button" onclick="abrirManual('manual-creditos')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Adicionar créditos</button>
+            <button type="button" onclick="abrirManual('manual-pixabay')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Chave do Pixabay</button>
+            <button type="button" onclick="abrirManual('manual-excluir')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Trocar ou excluir chaves</button>
+            <button type="button" onclick="abrirManual('manual-acesso')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">E-mail e senha</button>
+            <button type="button" onclick="abrirManual('manual-problemas')" class="px-3 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider font-montserrat bg-slate-100 text-slate-700 hover:bg-slate-200">Problemas comuns</button>
+          </nav>
+        </div>
+
+        <div class="space-y-3">
+
+          <details id="manual-painel" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden" open>
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">dashboard</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">1. Conhecendo o painel</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>O menu da esquerda leva a cada área do painel:</p>
+              <ul>
+                <li><strong>Dashboard</strong>: os números do site (acessos, cliques no WhatsApp, leituras do blog), os artigos mais lidos, os que esperam aprovação e o gráfico dos últimos 7 dias. Clique em <em>Atualizar Métricas</em> para recarregar.</li>
+                <li><strong>Profissionais</strong>: a equipe que aparece na página inicial do site.</li>
+                <li><strong>Blog</strong>: os artigos escritos pela IA e por você, com revisão, agendamento e publicação. O número dourado ao lado mostra quantos aguardam sua revisão.</li>
+                <li><strong>Configurações</strong>: chaves de API, contatos, redes sociais e o seu acesso ao painel.</li>
+                <li><strong>Tutorial</strong>: este manual.</li>
+              </ul>
+              <p>No rodapé do menu, <strong>Ver Site</strong> abre o site público numa nova aba e <strong>Sair</strong> encerra a sessão.</p>
+            </div>
+          </details>
+
+          <details id="manual-campos" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-amber-50 text-brand-gold flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">edit_note</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">2. Alterar contatos, redes sociais e IA</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>Tudo fica em <strong>Configurações</strong>. Depois de mudar qualquer campo, clique em <strong>Salvar Todas as Configurações</strong>, no fim da página. O site atualiza em até 2 minutos.</p>
+              <h4>Canais de Contato & Localização</h4>
+              <ul>
+                <li><strong>WhatsApp</strong>: só números, com DDD e sem espaços. Ex.: <code>14999999999</code>. É o número dos botões "Agendar" do site.</li>
+                <li><strong>Telefone</strong>, <strong>E-mail</strong>, <strong>Endereço</strong> e <strong>Horário</strong>: aparecem no rodapé e na área de contato do site, do jeito que você escrever.</li>
+              </ul>
+              <h4>Redes Sociais</h4>
+              <p>Cole o endereço completo do perfil, começando com <code>https://</code>. Ex.: <code>https://instagram.com/institutocontextualize</code>. Campo preenchido mostra o ícone no site; campo vazio esconde o ícone.</p>
+              <h4>Inteligência Artificial</h4>
+              <ul>
+                <li><strong>Modelo OpenAI</strong>: o <code>gpt-4o-mini</code> é o mais barato e atende bem o blog. O <code>gpt-4o</code> escreve um pouco melhor, mas custa bem mais por artigo.</li>
+                <li><strong>Automação periódica ativa</strong>: marcada, a IA prepara os artigos sozinha toda segunda às 9h. Desmarque para pausar (você ainda pode gerar pelo botão no Blog).</li>
+              </ul>
+              <p class="manual-dica"><strong>Dica:</strong> os campos de chave aparecem mascarados (ex.: <code>sk-p...a1b2</code>) por segurança. Deixe-os em branco ao salvar outras coisas: a chave atual continua valendo.</p>
+              <button type="button" onclick="switchTab('settings')" class="btn-blue px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider font-montserrat inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">settings</span> Ir para Configurações</button>
+            </div>
+          </details>
+
+          <details id="manual-profissionais" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">psychology</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">3. Cadastrar e editar profissionais</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <ol>
+                <li>Abra <strong>Profissionais</strong> e clique em <strong>Adicionar Profissional</strong>.</li>
+                <li>Preencha <strong>Nome</strong>, <strong>Registro CRP</strong> e <strong>Biografia</strong> (obrigatórios). <strong>Especialidades</strong> aparece como subtítulo no card do site.</li>
+                <li>Em <strong>Foto</strong>, clique em <strong>Upload</strong> e escolha a imagem do computador. Prefira foto vertical, rosto bem iluminado e arquivo de até 4 MB.</li>
+                <li><strong>Ordem de Exibição</strong> define a posição no site: 1 aparece primeiro, depois 2, e assim por diante.</li>
+                <li>Deixe <strong>Exibir no site público</strong> marcado para mostrar a pessoa. Desmarque para esconder sem apagar o cadastro.</li>
+                <li>Clique em <strong>Salvar Profissional</strong>.</li>
+              </ol>
+              <p>Para mudar alguém, use o ícone de lápis no card. A lixeira exclui de vez.</p>
+              <p class="manual-dica"><strong>Dica:</strong> os profissionais cadastrados também aparecem como opção de <strong>Autor</strong> nos artigos do blog.</p>
+            </div>
+          </details>
+
+          <details id="manual-blog" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-amber-50 text-brand-gold flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">article</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">4. Como funciona o blog</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <h4>A rotina da semana</h4>
+              <ol>
+                <li><strong>Segunda, 9h (Brasília)</strong>: a IA pesquisa na web as notícias e estudos recentes sobre saúde mental, psicologia, bem-estar e qualidade de vida.</li>
+                <li>Ela escreve <strong>5 artigos</strong> com as fontes consultadas, um para cada dia útil, sugeridos para as <strong>12h</strong> de segunda a sexta.</li>
+                <li>Os artigos chegam em <strong>Aguardando revisão</strong>. <strong>Nada vai ao ar sem a sua aprovação.</strong></li>
+                <li>Você lê, ajusta o que quiser e aprova. A partir daí o artigo entra no site sozinho, na data e hora marcadas.</li>
+              </ol>
+              <p>Não quer esperar a segunda? No Blog, clique em <strong>Gerar 5 pautas agora</strong>. Leva de 2 a 5 minutos; não feche a página enquanto isso.</p>
+              <h4>As situações de um artigo</h4>
+              <ul>
+                <li><strong>Aguardando revisão</strong>: escrito pela IA, esperando você ler e aprovar.</li>
+                <li><strong>Agendado</strong>: aprovado; entra no ar sozinho na data marcada.</li>
+                <li><strong>No ar</strong>: publicado e visível em <code>/blog</code>.</li>
+                <li><strong>Rascunho</strong>: guardado, fora do site.</li>
+                <li><strong>Arquivado</strong>: tirado do site, mas guardado no painel.</li>
+              </ul>
+              <h4>Os botões da lista</h4>
+              <ul>
+                <li><strong>Aprovar</strong>: agenda para a data sugerida. Se a data já passou, o painel abre o artigo para você escolher outra.</li>
+                <li><strong>Publicar agora</strong>: coloca no ar na hora (aparece no site em até 2 minutos).</li>
+                <li><strong>Ler e editar</strong> / <strong>Editar</strong>: abre o editor completo.</li>
+                <li><strong>Ver</strong>: abre o artigo publicado no site.</li>
+              </ul>
+              <p class="manual-alerta"><strong>Importante:</strong> a IA pesquisa e cita fontes, mas pode errar. Antes de aprovar, confira os dados e abra as fontes, principalmente quando o texto falar de diagnóstico, tratamento ou números.</p>
+              <button type="button" onclick="switchTab('blog')" class="btn-blue px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider font-montserrat inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-sm">article</span> Ir para o Blog</button>
+            </div>
+          </details>
+
+          <details id="manual-editor" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">edit_document</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">5. Editar, agendar e escrever artigos</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>Clique em um artigo (ou em <strong>Novo artigo</strong> para escrever do zero). O editor tem o texto à esquerda e os painéis de publicação, capa, detalhes e fontes à direita.</p>
+              <h4>Texto</h4>
+              <p>Em <strong>Leitura</strong> você vê como vai ficar; em <strong>Editar texto</strong> você altera. A formatação é simples:</p>
+              <ul>
+                <li><code>## Subtítulo</code> cria um subtítulo.</li>
+                <li><code>**negrito**</code> e <code>*itálico*</code>.</li>
+                <li>Linhas começando com <code>- </code> viram lista.</li>
+                <li><code>[texto do link](https://endereco.com)</code> cria um link.</li>
+              </ul>
+              <p>O <strong>Resumo</strong> aparece na listagem do blog e no Google; até 160 caracteres é o ideal.</p>
+              <h4>Publicação</h4>
+              <ul>
+                <li>Escolha a <strong>Data e hora</strong> e clique em <strong>Aprovar e agendar</strong>.</li>
+                <li><strong>Publicar agora</strong> ignora a data e põe no ar na hora.</li>
+                <li><strong>Salvar sem aprovar</strong> guarda as mudanças sem mandar para o site.</li>
+                <li>Em artigos já agendados ou no ar: <strong>Cancelar agendamento</strong> / <strong>Despublicar</strong> volta para rascunho; <strong>Arquivar</strong> tira do site e guarda; <strong>Excluir</strong> apaga de vez.</li>
+              </ul>
+              <h4>Capa</h4>
+              <ul>
+                <li>Clique em uma das <strong>4 fotos prontas</strong> do Instituto, ou use o botão de <strong>upload</strong> para enviar uma foto sua.</li>
+                <li><strong>Buscar na web</strong>: procura fotos livres para uso comercial. Escreva em inglês (ex.: <code>calm woman reading</code>) e clique na foto escolhida. O crédito do fotógrafo é preenchido sozinho.</li>
+                <li><strong>Gerar com IA</strong>: cria uma imagem a partir do título. Usa a chave e os créditos da OpenAI.</li>
+              </ul>
+              <h4>Detalhes e fontes</h4>
+              <ul>
+                <li><strong>Autor</strong>: o Instituto ou um dos profissionais cadastrados.</li>
+                <li><strong>Categoria</strong> e <strong>Tags</strong> (separadas por vírgula) organizam o blog.</li>
+                <li><strong>Título e Descrição para o Google</strong>: o que aparece na busca. Título até 60 caracteres; descrição entre 140 e 160.</li>
+                <li><strong>Fontes consultadas</strong>: aparecem no fim do artigo. Use <strong>+ Fonte</strong> para incluir e o <strong>×</strong> para remover. Só entram fontes com endereço começando em <code>https://</code>.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details id="manual-openai" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">key</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">6. Como conseguir a chave da OpenAI</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>A chave da OpenAI é o que permite à IA escrever os artigos e gerar capas. Sem ela, a automação do blog não funciona.</p>
+              <ol>
+                <li>Acesse <a href="https://platform.openai.com" target="_blank" rel="noopener">platform.openai.com</a> e entre com sua conta (ou crie uma em <em>Sign up</em>).</li>
+                <li>Abra a página de chaves: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> (ou clique na engrenagem de <em>Settings</em> e depois em <em>API keys</em>).</li>
+                <li>Clique em <strong>Create new secret key</strong>. Dê um nome fácil de reconhecer, como <code>Site Contextualize</code>, e confirme em <strong>Create secret key</strong>.</li>
+                <li>Copie a chave que aparece (começa com <code>sk-</code>). <strong>Ela só é mostrada uma vez</strong>; se perder, é só criar outra.</li>
+                <li>Aqui no painel, vá em <strong>Configurações</strong>, cole a chave no campo <strong>Chave de API OpenAI</strong> e clique em <strong>Salvar Todas as Configurações</strong>.</li>
+                <li>Confira: abaixo do campo deve aparecer <span class="text-emerald-600 font-bold">✓ Chave configurada no sistema</span>.</li>
+              </ol>
+              <p class="manual-alerta"><strong>Atenção:</strong> a chave só funciona se a conta tiver créditos (veja o próximo tema). Trate a chave como uma senha: não envie por WhatsApp ou e-mail e não publique em lugar nenhum.</p>
+            </div>
+          </details>
+
+          <details id="manual-creditos" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">payments</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">7. Como adicionar créditos na OpenAI</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>A OpenAI cobra por uso, com créditos pré-pagos em dólar. Cada artigo gerado e cada capa feita com IA consome um pouco do saldo.</p>
+              <ol>
+                <li>Entre em <a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener">platform.openai.com → Settings → Billing</a>.</li>
+                <li>Na primeira vez, clique em <strong>Add payment details</strong> e cadastre um cartão de crédito internacional.</li>
+                <li>Clique em <strong>Add to credit balance</strong>, escolha o valor (o mínimo é US$ 5) e confirme.</li>
+                <li>Opcional: ative a <strong>recarga automática</strong> (<em>auto recharge</em>) para o saldo nunca zerar. Você define o valor mínimo e quanto recarregar.</li>
+              </ol>
+              <h4>Acompanhar o gasto</h4>
+              <ul>
+                <li>O saldo aparece na própria página de <em>Billing</em>.</li>
+                <li>O consumo por dia fica em <a href="https://platform.openai.com/usage" target="_blank" rel="noopener">platform.openai.com/usage</a>.</li>
+                <li>Em <em>Limits</em> você pode definir um teto de gasto mensal e receber alerta por e-mail.</li>
+              </ul>
+              <p class="manual-dica"><strong>Para gastar menos:</strong> use o modelo <code>gpt-4o-mini</code> em Configurações e prefira as capas buscadas na web (gratuitas) em vez de "Gerar com IA".</p>
+              <p class="manual-alerta"><strong>Assinatura do ChatGPT não serve aqui.</strong> O ChatGPT Plus é um produto separado e não dá créditos para a API. O saldo precisa estar em platform.openai.com.</p>
+            </div>
+          </details>
+
+          <details id="manual-pixabay" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">photo_library</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">8. Como conseguir a chave do Pixabay (gratuita)</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <p>O Pixabay é um banco de fotos profissionais gratuitas. Com a chave, as capas automáticas do blog ficam mais bonitas. Sem ela, o sistema usa o Openverse, que também é gratuito, mas tem fotos mais irregulares.</p>
+              <ol>
+                <li>Crie uma conta gratuita em <a href="https://pixabay.com" target="_blank" rel="noopener">pixabay.com</a> (botão <em>Join</em>) e confirme o e-mail.</li>
+                <li>Com a conta aberta, acesse <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">pixabay.com/api/docs</a>.</li>
+                <li>Desça até a parte <strong>Search Images</strong>. Na linha <strong>key (required)</strong> aparece a sua chave, destacada em verde.</li>
+                <li>Copie a chave, cole no campo <strong>Chave de API do Pixabay</strong> em Configurações e clique em <strong>Salvar Todas as Configurações</strong>.</li>
+              </ol>
+              <p>O Pixabay não cobra nada e não precisa de créditos.</p>
+            </div>
+          </details>
+
+          <details id="manual-excluir" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">key_off</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">9. Trocar ou excluir uma chave de API</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <h4>Trocar</h4>
+              <p>Cole a chave nova no campo e clique em <strong>Salvar Todas as Configurações</strong>. A antiga é substituída na hora.</p>
+              <h4>Excluir</h4>
+              <ol>
+                <li>Em <strong>Configurações</strong>, abaixo do campo da chave, clique em <strong>Excluir chave</strong> (o botão vermelho só aparece quando há uma chave salva).</li>
+                <li>Confirme. O status muda para <span class="text-amber-600 font-bold">⚠ Nenhuma chave configurada</span>.</li>
+              </ol>
+              <p>Sem a chave da OpenAI, a geração de artigos e de capas para. Sem a do Pixabay, as capas passam a vir do Openverse.</p>
+              <p class="manual-alerta"><strong>Chave vazada ou de alguém que saiu da equipe?</strong> Excluir aqui só tira a chave do painel. Para inutilizá-la de vez, apague também na origem: em <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>, clique na lixeira ao lado da chave (<em>Revoke</em>).</p>
+              <p class="manual-dica">Se o botão não aparece mas o status diz "via .env", a chave está nas variáveis de ambiente do servidor (Vercel) e só pode ser trocada lá.</p>
+            </div>
+          </details>
+
+          <details id="manual-acesso" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-blue-50 text-brand-blue flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">admin_panel_settings</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">10. Trocar e-mail e senha do painel</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <ol>
+                <li>Em <strong>Configurações</strong>, desça até <strong>Acesso do administrador</strong>.</li>
+                <li>Altere o <strong>E-mail de acesso</strong>, se quiser.</li>
+                <li>Para trocar a senha, preencha <strong>Nova senha</strong> e <strong>Confirme a nova senha</strong> (mínimo de 10 caracteres, com letras e números). Para manter a atual, deixe em branco.</li>
+                <li>Digite a <strong>Senha atual</strong> (sempre obrigatória) e clique em <strong>Salvar acesso</strong>.</li>
+              </ol>
+              <p>Use o novo e-mail e a nova senha no próximo login.</p>
+            </div>
+          </details>
+
+          <details id="manual-problemas" class="manual-item bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-5 sm:p-6">
+              <span class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined">help</span></span>
+                <span class="font-bold text-brand-blue font-montserrat">11. Problemas comuns</span>
+              </span>
+              <span class="material-symbols-outlined manual-seta text-slate-400 transition-transform">expand_more</span>
+            </summary>
+            <div class="manual-corpo px-5 sm:px-6 pb-6">
+              <h4>Apareceu "Última geração falhou" no Blog</h4>
+              <ul>
+                <li><strong>"quota", "insufficient_quota" ou "exceeded your current quota"</strong>: acabaram os créditos da OpenAI. Adicione saldo (tema 7) e clique em <em>Gerar 5 pautas agora</em>.</li>
+                <li><strong>"Incorrect API key" ou "invalid_api_key"</strong>: a chave foi apagada na OpenAI ou foi colada errada. Crie uma nova (tema 6) e salve.</li>
+                <li><strong>"Chave da API OpenAI não configurada"</strong>: não há chave salva. Siga o tema 6.</li>
+              </ul>
+              <h4>Os artigos da segunda não chegaram</h4>
+              <p>Confira se <strong>Automação periódica ativa</strong> está marcada em Configurações e se há chave e créditos. Se estiver tudo certo, gere pelo botão <em>Gerar 5 pautas agora</em>.</p>
+              <h4>Aprovei, mas o artigo não aparece no site</h4>
+              <p>Artigos aprovados só entram no ar na data e hora marcadas. Se você publicou agora, espere até 2 minutos e recarregue a página do blog.</p>
+              <h4>Mudei um contato e o site não atualizou</h4>
+              <p>Confira se clicou em <strong>Salvar Todas as Configurações</strong>, espere 2 minutos e recarregue o site (no celular, feche e abra o navegador).</p>
+              <h4>A foto do profissional não aparece</h4>
+              <p>Envie de novo pelo botão <strong>Upload</strong>, com arquivo JPG, PNG ou WEBP de até 4 MB.</p>
+            </div>
+          </details>
+
+        </div>
       </section>
 
     </main>
@@ -942,6 +1287,14 @@
       if (tabId === 'dashboard') {
         loadDashboardData();
       }
+    }
+
+    // Tutorial: abre o tema escolhido no índice e rola até ele
+    function abrirManual(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.open = true;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function togglePasswordVisibility(id) {
@@ -1807,6 +2160,22 @@
     // ==========================================
     // CONFIGURAÇÕES GERAIS (OPENAI + CONTATOS + REDES)
     // ==========================================
+    async function excluirChave(chave, botao) {
+      const openai = chave === 'openai_api_key';
+      const efeito = openai
+        ? 'Sem ela, a geração automática de artigos e o botão "Gerar com IA" param de funcionar até você colar uma chave nova.'
+        : 'Sem ela, as capas passam a vir do Openverse.';
+      if (!confirm(`Excluir a chave ${openai ? 'da OpenAI' : 'do Pixabay'} salva no painel? ${efeito} Não dá para desfazer.`)) return;
+      try {
+        const r = await ocupado(botao, () => apiJson(`${API_BASE}/admin/settings/${chave}`, { method: 'DELETE' }), 'Excluindo...');
+        document.getElementById(openai ? 'input-openai-key' : 'input-pixabay-key').value = '';
+        alert(r.via_env
+          ? 'Chave excluída. O sistema voltou a usar a chave reserva configurada no servidor (Vercel).'
+          : 'Chave excluída.');
+        loadAllSettings();
+      } catch (e) { alert(e.message); }
+    }
+
     async function loadAllSettings() {
       try {
         const res = await authFetch(`${API_BASE}/admin/settings`);
@@ -1822,7 +2191,10 @@
           document.getElementById('input-openai-key').placeholder = s.openai_api_key;
         } else {
           statusText.innerHTML = `<span class="text-amber-600 font-bold">⚠ Nenhuma chave configurada</span>`;
+          document.getElementById('input-openai-key').placeholder = 'sk-proj-...';
         }
+        // A chave das variáveis de ambiente do servidor não sai pelo painel
+        document.getElementById('btn-excluir-openai').classList.toggle('hidden', !s.openai_api_key_configured || !!s.openai_api_key_via_env);
 
         const pixabayText = document.getElementById('pixabay-status-text');
         if (s.pixabay_api_key_configured) {
@@ -1830,7 +2202,9 @@
           document.getElementById('input-pixabay-key').placeholder = s.pixabay_api_key;
         } else {
           pixabayText.innerHTML = `<span class="text-amber-600 font-bold">⚠ Sem chave do Pixabay</span>: as capas vêm do Openverse. Crie a chave gratuita em pixabay.com/api/docs.`;
+          document.getElementById('input-pixabay-key').placeholder = 'Cole aqui a chave gratuita do Pixabay';
         }
+        document.getElementById('btn-excluir-pixabay').classList.toggle('hidden', !s.pixabay_api_key_configured);
 
         // Contatos
         if (s.contact_whatsapp) document.getElementById('setting-whatsapp').value = s.contact_whatsapp;
